@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: atelier-api
+  data:
+    mongodb:
+      # Local por defecto. Para Atlas: mongodb+srv://USUARIO:CLAVE@cluster.xxxxx.mongodb.net/atelier
+      uri: ${MONGODB_URI:mongodb://localhost:27017/atelier}
+      auto-index-creation: true
+
+server:
+  port: ${PORT:8080}
+
+atelier:
+  jwt:
+    # Obligatorio: mínimo 32 caracteres. Nunca lo subas al repositorio.
+    secret: ${JWT_SECRET:}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}

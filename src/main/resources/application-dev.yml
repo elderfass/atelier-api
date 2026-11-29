@@ -1,0 +1,4 @@
+# Perfil SOLO para desarrollo local. No lo uses en producción.
+atelier:
+  jwt:
+    secret: ${JWT_SECRET:clave-solo-para-desarrollo-local-cambiala-en-produccion}

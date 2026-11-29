@@ -1,0 +1,183 @@
+### Pruebas rápidas (VS Code "REST Client" o IntelliJ). Cambia @token después de registrarte o iniciar sesión.
+@host = http://localhost:8080
+@token = PEGA_AQUI_EL_TOKEN
+
+### 1. Registrar taller + dueño
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nombreTaller": "Taller El Pistón",
+  "nit": "900123456",
+  "direccion": "Calle 10 # 5-20, Aguachica",
+  "telefono": "3001234567",
+  "nombreCompleto": "Juan Pérez",
+  "usuario": "juanperez",
+  "contrasena": "Clave12345"
+}
+
+### 2. Iniciar sesión
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "usuario": "juanperez", "contrasena": "Clave12345" }
+
+### 3. Mi perfil
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Perfil del taller
+GET {{host}}/api/taller
+Authorization: Bearer {{token}}
+
+### 5. Actualizar perfil del taller (solo dueño)
+PUT {{host}}/api/taller
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Taller El Pistón", "nit": "900123456-7", "direccion": "Calle 10 # 5-20", "telefono": "3001234567" }
+
+### 6. Crear un mecánico (solo dueño)
+POST {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombreCompleto": "Carlos Gómez", "usuario": "carlosg", "contrasena": "Mecanico123" }
+
+### 7. Listar el equipo (solo dueño)
+GET {{host}}/api/usuarios
+Authorization: Bearer {{token}}
+
+### 8. Desactivar / activar un mecánico (cambia el id)
+PATCH {{host}}/api/usuarios/ID_DEL_MECANICO/activo
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "activo": false }
+
+### 9. Restablecer la contraseña de un mecánico
+PUT {{host}}/api/usuarios/ID_DEL_MECANICO/contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "contrasenaNueva": "NuevaClave456" }
+
+### 10. Cambiar mi propia contraseña
+PUT {{host}}/api/auth/cambiar-contrasena
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "contrasenaActual": "Clave12345", "contrasenaNueva": "OtraClave789" }
+
+###############################  FASE 3: FACTURAS (COMPROBANTES)  ###############################
+
+### 19. Abrir una factura (dueño o mecánico). El vehículo se escribe aquí: obligatorios placa, marca y tipo.
+POST {{host}}/api/facturas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "placa": "abc-123", "marca": "Chevrolet", "modelo": "Spark", "anio": 2015, "tipo": "AUTOMOVIL", "kilometraje": 90000 }
+
+### 20. Datos del cliente (opcionales; si envías alguno, autorizaTratamientoDatos debe ser true)
+PUT {{host}}/api/facturas/ID_DE_LA_FACTURA/cliente
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Ana Ruiz", "telefono": "3001234567", "autorizaTratamientoDatos": true }
+
+### 21. Agregar un servicio (se escribe en la factura: descripción y precio; cantidad opcional, por defecto 1)
+POST {{host}}/api/facturas/ID_DE_LA_FACTURA/items/servicios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "descripcion": "Cambio de aceite", "cantidad": 1, "precioUnitario": 80000 }
+
+### 22. Agregar un repuesto (costoTaller solo lo verá el dueño)
+POST {{host}}/api/facturas/ID_DE_LA_FACTURA/items/repuestos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Filtro de aceite", "referencia": "Fram PH3593", "cantidad": 1, "precioUnitario": 35000, "costoTaller": 22000 }
+
+### 23. Agregar un concepto adicional
+POST {{host}}/api/facturas/ID_DE_LA_FACTURA/items/adicionales
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "descripcion": "Domicilio", "precioUnitario": 10000 }
+
+### 24. Quitar un ítem (solo factura abierta)
+DELETE {{host}}/api/facturas/ID_DE_LA_FACTURA/items/ID_DEL_ITEM
+Authorization: Bearer {{token}}
+
+### 25. Generar la factura (asigna el número y ya no se edita)
+POST {{host}}/api/facturas/ID_DE_LA_FACTURA/generar
+Authorization: Bearer {{token}}
+
+### 26. Ver una factura
+GET {{host}}/api/facturas/ID_DE_LA_FACTURA
+Authorization: Bearer {{token}}
+
+### 27. Buscar por número
+GET {{host}}/api/facturas/numero/1
+Authorization: Bearer {{token}}
+
+### 28. Listar (filtros opcionales: estado=ABIERTA|GENERADA|ANULADA, placa=ABC, desde=AAAA-MM-DD, hasta=AAAA-MM-DD)
+GET {{host}}/api/facturas?estado=GENERADA&placa=ABC
+Authorization: Bearer {{token}}
+
+### 29. Anular una factura generada (solo dueño, motivo obligatorio)
+POST {{host}}/api/facturas/ID_DE_LA_FACTURA/anular
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "motivo": "Error en el precio de un repuesto" }
+
+### 30. Descartar un borrador (factura abierta)
+DELETE {{host}}/api/facturas/ID_DE_LA_FACTURA
+Authorization: Bearer {{token}}
+
+###############################  FASE 4: RESUMEN E HISTORIAL  ###############################
+
+### 31. Resumen del mes actual (solo dueño). Sin parámetros = mes en curso.
+GET {{host}}/api/resumenes
+Authorization: Bearer {{token}}
+
+### 32. Resumen de una semana (lunes a domingo) que contiene la fecha dada
+GET {{host}}/api/resumenes?periodo=SEMANA&fecha=2026-11-25
+Authorization: Bearer {{token}}
+
+### 33. Resumen de un mes específico
+GET {{host}}/api/resumenes?periodo=MES&fecha=2026-10-15
+Authorization: Bearer {{token}}
+
+### 34. Resumen de un rango (máximo 366 días)
+GET {{host}}/api/resumenes?desde=2026-10-01&hasta=2026-11-26
+Authorization: Bearer {{token}}
+
+### 35. Historial paginado con fechas (fecha de creación, AAAA-MM-DD). pagina empieza en 0.
+GET {{host}}/api/facturas?desde=2026-11-01&hasta=2026-11-30&pagina=0&tamano=10
+Authorization: Bearer {{token}}
+
+###############################  FASE 5: PDF DEL COMPROBANTE  ###############################
+
+### 36. Descargar el PDF de una factura GENERADA o ANULADA (409 si sigue abierta).
+### En Swagger usa el botón "Download file"; en Bruno puedes guardar la respuesta como archivo.
+GET {{host}}/api/facturas/ID_DE_LA_FACTURA/pdf
+Authorization: Bearer {{token}}
+
+###############################  FASE 6: PAGO DE FACTURAS  ###############################
+
+### 37. Marcar una factura generada como pagada (dueño o mecánico)
+PUT {{host}}/api/facturas/ID_DE_LA_FACTURA/pago
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "pagada": true }
+
+### 38. Devolverla a pendiente de pago (solo dueño)
+PUT {{host}}/api/facturas/ID_DE_LA_FACTURA/pago
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "pagada": false }
